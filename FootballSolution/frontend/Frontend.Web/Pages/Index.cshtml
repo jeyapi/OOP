@@ -1,0 +1,66 @@
+﻿@page
+@model Frontend.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Standings";
+}
+
+<h1>Team standings</h1>
+
+<p><a asp-page="./Details" class="btn btn-success">New</a></p>
+
+<form method="get" asp-page="./Index" class="mb-3">
+    <label asp-for="Query" class="form-label">Search by team name, country or league</label>
+    <div class="d-flex flex-wrap gap-2">
+        <input asp-for="Query" type="search" class="form-control w-auto"
+               placeholder="Team, country or league" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-page="./Index" class="align-self-center">Clear</a>
+    </div>
+</form>
+
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <p>@(string.IsNullOrWhiteSpace(Model.Query) ? "No teams yet." : "No teams match your search.")</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Team</th>
+                    <th scope="col">Country</th>
+                    <th scope="col">League</th>
+                    <th scope="col">Stadium</th>
+                    <th scope="col">Played</th>
+                    <th scope="col">W / D / L</th>
+                    <th scope="col">Goals</th>
+                    <th scope="col">Points</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var team in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@team.TeamName</strong></td>
+                        <td>@team.Country</td>
+                        <td>@team.League</td>
+                        <td>@team.Stadium</td>
+                        <td>@team.MatchesPlayed</td>
+                        <td>@team.Wins / @team.Draws / @team.Losses</td>
+                        <td>@team.GoalsFor : @team.GoalsAgainst</td>
+                        <td><strong>@team.Points</strong></td>
+                        <td>
+                            <a asp-page="./Details" asp-route-id="@team.TeamID">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
